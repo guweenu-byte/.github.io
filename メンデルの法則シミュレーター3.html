@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>メンデルの法則 シミュレーター</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: #f9fafb;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #166534;
+        }
+        .control-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .parent-config {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .parent-box {
+            text-align: center;
+        }
+        select {
+            padding: 5px;
+            font-size: 16px;
+            border-radius: 4px;
+            margin: 0 5px;
+        }
+        .actions {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .radio-group {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+            margin: 0 5px;
+        }
+        .btn-generate {
+            background-color: #22c55e;
+            color: white;
+        }
+        .btn-generate:hover { background-color: #16a34a; }
+        .btn-reset {
+            background-color: #ef4444;
+            color: white;
+        }
+        .btn-reset:hover { background-color: #dc2626; }
+        
+        .stats-panel {
+            display: flex;
+            justify-content: space-around;
+            background: #f0fdf4;
+            padding: 15px;
+            border-radius: 8px 8px 0 0;
+            border: 2px solid #bbf7d0;
+            border-bottom: none;
+            font-weight: bold;
+            text-align: center;
+        }
+        .stat-item span {
+            display: block;
+            font-size: 24px;
+            color: #15803d;
+        }
+
+        .ratio-panel {
+            background: #dcfce7;
+            padding: 10px 15px;
+            border-radius: 0 0 8px 8px;
+            border: 2px solid #bbf7d0;
+            border-top: 1px dashed #4ade80;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #166534;
+        }
+        .ratio-panel span {
+            color: #b91c1c;
+            font-size: 20px;
+            margin-left: 10px;
+        }
+
+        .output-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            min-height: 200px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        /* 豆のビジュアル設定 */
+        .pea-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 80px;
+        }
+        .pea {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset -5px -5px 15px rgba(0,0,0,0.2), 2px 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 5px;
+        }
+        .label {
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.2;
+        }
+        
+        /* 形質によるスタイルの違い */
+        .shape-round {
+            border-radius: 50%;
+        }
+        .shape-wrinkled {
+            /* しわを表現するために少し歪んだ形にする */
+            border-radius: 40% 55% 45% 60% / 55% 40% 60% 45%;
+            border: 1px solid #a1a1aa;
+        }
+        .color-yellow {
+            background-color: #fde047; /* 黄色 */
+        }
+        .color-green {
+            background-color: #4ade80; /* 緑色 */
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>🌱 メンデルの法則 シミュレーター</h1>
+
+    <div class="control-panel">
+        <div class="parent-config">
+            <div class="parent-box">
+                <h3>親1 (P1)</h3>
+                形: 
+                <select id="p1-shape">
+                    <option value="RR">RR (丸・純系)</option>
+                    <option value="Rr" selected>Rr (丸・雑種)</option>
+                    <option value="rr">rr (しわ・純系)</option>
+                </select><br><br>
+                色: 
+                <select id="p1-color">
+                    <option value="YY">YY (黄・純系)</option>
+                    <option value="Yy" selected>Yy (黄・雑種)</option>
+                    <option value="yy">yy (緑・純系)</option>
+                </select>
+            </div>
+            <div class="parent-box">
+                <h3>親2 (P2)</h3>
+                形: 
+                <select id="p2-shape">
+                    <option value="RR">RR (丸・純系)</option>
+                    <option value="Rr" selected>Rr (丸・雑種)</option>
+                    <option value="rr">rr (しわ・純系)</option>
+                </select><br><br>
+                色: 
+                <select id="p2-color">
+                    <option value="YY">YY (黄・純系)</option>
+                    <option value="Yy" selected>Yy (黄・雑種)</option>
+                    <option value="yy">yy (緑・純系)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="actions">
+            <div class="radio-group">
+                <label><input type="radio" name="amount" value="5" checked> 1さや (5個)</label>
+                &nbsp;&nbsp;&nbsp;
+                <label><input type="radio" name="amount" value="100"> 1株 (100個)</label>
+            </div>
+            <button class="btn-generate" onclick="generateOffspring()">交配して子を生成</button>
+            <button class="btn-reset" onclick="resetStats()">累計をリセット</button>
+        </div>
+    </div>
+
+    <div class="stats-panel">
+        <div class="stat-item">丸・黄 (R_Y_)<br><span id="count-ry">0</span></div>
+        <div class="stat-item">丸・緑 (R_yy)<br><span id="count-rg">0</span></div>
+        <div class="stat-item">しわ・黄 (rrY_)<br><span id="count-wy">0</span></div>
+        <div class="stat-item">しわ・緑 (rryy)<br><span id="count-wg">0</span></div>
+        <div class="stat-item">合計<br><span id="count-total">0</span></div>
+    </div>
+    
+    <div class="ratio-panel">
+        現在の比率（しわ・緑を1とした場合）: <span id="ratio-text">- : - : - : -</span>
+    </div>
+
+    <div class="output-area" id="output-area">
+        </div>
+
+    <script>
+        // 状態を保持するオブジェクト
+        let stats = {
+            roundYellow: 0,
+            roundGreen: 0,
+            wrinkledYellow: 0,
+            wrinkledGreen: 0,
+            total: 0
+        };
+
+        // 配偶子をランダムに一つ選ぶ（減数分裂のシミュレート）
+        function getGamete(genotype) {
+            return Math.random() < 0.5 ? genotype[0] : genotype[1];
+        }
+
+        // 子を生成するメイン関数
+        function generateOffspring() {
+            const p1Shape = document.getElementById('p1-shape').value;
+            const p1Color = document.getElementById('p1-color').value;
+            const p2Shape = document.getElementById('p2-shape').value;
+            const p2Color = document.getElementById('p2-color').value;
+
+            const amount = parseInt(document.querySelector('input[name="amount"]:checked').value);
+            const outputArea = document.getElementById('output-area');
+
+            // 1回ボタンを押すたびに画面の表示は一旦クリアし、新しい豆を描画する（累計は維持）
+            outputArea.innerHTML = '';
+
+            for (let i = 0; i < amount; i++) {
+                // 親から配偶子を1つずつもらう
+                const shape1 = getGamete(p1Shape);
+                const shape2 = getGamete(p2Shape);
+                const color1 = getGamete(p1Color);
+                const color2 = getGamete(p2Color);
+
+                // 遺伝子型の文字列を整える
+                const hasDomShape = (shape1 === 'R' || shape2 === 'R');
+                const hasDomColor = (color1 === 'Y' || color2 === 'Y');
+                
+                const finalGenoShape = hasDomShape ? (shape1 === 'R' && shape2 === 'R' ? 'RR' : 'Rr') : 'rr';
+                const finalGenoColor = hasDomColor ? (color1 === 'Y' && color2 === 'Y' ? 'YY' : 'Yy') : 'yy';
+                const genotypeText = finalGenoShape + finalGenoColor;
+
+                // 表現型の決定と集計
+                let phenotypeText = "";
+                let shapeClass = "";
+                let colorClass = "";
+
+                if (hasDomShape && hasDomColor) {
+                    stats.roundYellow++;
+                    phenotypeText = "丸・黄";
+                    shapeClass = "shape-round";
+                    colorClass = "color-yellow";
+                } else if (hasDomShape && !hasDomColor) {
+                    stats.roundGreen++;
+                    phenotypeText = "丸・緑";
+                    shapeClass = "shape-round";
+                    colorClass = "color-green";
+                } else if (!hasDomShape && hasDomColor) {
+                    stats.wrinkledYellow++;
+                    phenotypeText = "しわ・黄";
+                    shapeClass = "shape-wrinkled";
+                    colorClass = "color-yellow";
+                } else if (!hasDomShape && !hasDomColor) {
+                    stats.wrinkledGreen++;
+                    phenotypeText = "しわ・緑";
+                    shapeClass = "shape-wrinkled";
+                    colorClass = "color-green";
+                }
+                stats.total++;
+
+                // DOM要素（豆の図とテキスト）の作成
+                const container = document.createElement('div');
+                container.className = 'pea-container';
+
+                const pea = document.createElement('div');
+                pea.className = `pea ${shapeClass} ${colorClass}`;
+
+                const label = document.createElement('div');
+                label.className = 'label';
+                label.innerHTML = `<b>${genotypeText}</b><br>${phenotypeText}`;
+
+                container.appendChild(pea);
+                container.appendChild(label);
+                outputArea.appendChild(container);
+            }
+
+            updateStatsPanel();
+        }
+
+        // 統計パネルと比率の表示を更新
+        function updateStatsPanel() {
+            document.getElementById('count-ry').innerText = stats.roundYellow;
+            document.getElementById('count-rg').innerText = stats.roundGreen;
+            document.getElementById('count-wy').innerText = stats.wrinkledYellow;
+            document.getElementById('count-wg').innerText = stats.wrinkledGreen;
+            document.getElementById('count-total').innerText = stats.total;
+
+            const ratioText = document.getElementById('ratio-text');
+            
+            // しわ・緑が1つ以上生成されている場合のみ比率を計算
+            if (stats.wrinkledGreen > 0) {
+                const ryRatio = (stats.roundYellow / stats.wrinkledGreen).toFixed(1);
+                const rgRatio = (stats.roundGreen / stats.wrinkledGreen).toFixed(1);
+                const wyRatio = (stats.wrinkledYellow / stats.wrinkledGreen).toFixed(1);
+                
+                ratioText.innerText = `${ryRatio} : ${rgRatio} : ${wyRatio} : 1.0`;
+            } else if (stats.total > 0) {
+                ratioText.innerText = `計算中... (しわ・緑の誕生待ち)`;
+                ratioText.style.fontSize = "16px";
+                ratioText.style.color = "#888";
+            } else {
+                ratioText.innerText = `- : - : - : -`;
+                ratioText.style.color = "#b91c1c";
+            }
+        }
+
+        // リセット機能
+        function resetStats() {
+            stats = { roundYellow: 0, roundGreen: 0, wrinkledYellow: 0, wrinkledGreen: 0, total: 0 };
+            document.getElementById('output-area').innerHTML = '';
+            
+            const ratioText = document.getElementById('ratio-text');
+            ratioText.style.fontSize = "20px";
+            ratioText.style.color = "#b91c1c";
+            
+            updateStatsPanel();
+        }
+    </script>
+</body>
+</html>
